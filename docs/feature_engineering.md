@@ -97,3 +97,85 @@ python src/feature_engineering.py
 - Calculate charged amino acid composition.
 - Investigate relationships between biochemical features
   and protein melting temperature.
+
+## Phase II: Extended Biochemical Feature Engineering
+
+### Objective
+
+Expand the original 24-feature dataset to 31 biochemical
+features to better characterize protein physicochemical
+properties and investigate their potential relationships
+with protein thermostability.
+
+### Additional Features
+
+| Feature | Description |
+|---|---|
+| Isoelectric point | Estimated pH at which net protein charge is zero |
+| Instability index | Empirical sequence-based stability descriptor |
+| Aliphatic index | Weighted composition of A, V, I, and L |
+| Basic residue percentage | Combined percentage of K, R, and H |
+| Acidic residue percentage | Combined percentage of D and E |
+| Charged residue percentage | Sum of basic and acidic residue percentages |
+| Charge composition difference | Basic minus acidic residue percentage |
+
+### Methodology
+
+The existing extract_features() function was expanded
+using Biopython and previously calculated amino acid
+composition values.
+
+The expanded function was applied to all 27,866
+protein observations using Pandas.
+
+### Results
+
+- Protein observations: 27,866
+- Biochemical features: 31
+- Total numerical feature values: 863,846
+- Missing feature values: 0
+- Combined dataset dimensions: (27866, 36)
+- Quality-control checks passed: 16/16
+- Training observations: 22,322
+- Validation observations: 2,417
+- Testing observations: 3,127
+
+### Quality Control
+
+All existing validation checks were retained.
+
+Additional checks verified valid feature ranges,
+finite instability index values, and mathematical
+consistency between charged residue composition
+and charge composition difference.
+
+### Output
+
+data/processed/meltome_features_extended.csv
+
+The original 24-feature dataset was preserved
+for future comparative model evaluation.
+
+### Limitations
+
+- Biochemical descriptors do not directly measure
+  protein thermostability.
+- Biopython's default isoelectric point calculation
+  uses bounded numerical searching.
+- The instability index is not a direct measure
+  of thermal stability.
+- Charged residue composition does not represent
+  actual net charge at a specific pH.
+- Several engineered features are mathematically
+  dependent on amino acid composition.
+- Validation checks do not guarantee predictive
+  performance or complete numerical accuracy.
+- CSV export dimensions and partition counts were
+  verified, but individual exported values were
+  not exhaustively compared.
+
+### Next Steps
+
+Investigate correlations between biochemical
+features and experimentally measured melting
+temperatures using the training partition.

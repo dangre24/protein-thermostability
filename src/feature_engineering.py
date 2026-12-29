@@ -10,12 +10,20 @@ def extract_features(sequence):
     features["molecular_weight"] = protein.molecular_weight()
     features["hydrophobicity"] = protein.gravy()
     features["aromaticity"] = protein.aromaticity()
+    features["isoelectric_point"] = protein.isoelectric_point()
+    features["instability_index"] = protein.instability_index()
 
     amino_acid_counts = protein.count_amino_acids()
     for amino_acid, count in amino_acid_counts.items():
         percentage = (count / len(sequence)) * 100
         features[f"AA_{amino_acid}"] = percentage
+    features["aliphatic_index"] = features["AA_A"] + (2.9 * features["AA_V"]) + (3.9 * (features["AA_I"] + features["AA_L"]))
+    features["basic_residue_percentage"] = features["AA_K"] + features["AA_R"] + features["AA_H"]
+    features["acidic_residue_percentage"] = features["AA_D"] + features["AA_E"]
+    features["charged_residue_percentage"] = features["basic_residue_percentage"] + features["acidic_residue_percentage"]
+    features["charge_composition_difference"] = features["basic_residue_percentage"] - features["acidic_residue_percentage"]
     return features
+
 
 df = pd.read_csv("data/processed/meltome_cleaned.csv")
 print ("First 5 Observations", df.head())
@@ -67,6 +75,18 @@ print ("Row Indices Match:", feature_df.index.equals(df.index))
 print ("Molecular Weight > 0:", (feature_df["molecular_weight"] > 0).all())
 print ("Aromaticity Between 0 and 1:", feature_df["aromaticity"].between(0, 1).all())
 print ("Hydrophobicity Between -4.5 and 4.5", feature_df["hydrophobicity"].between(-4.5, 4.5).all())
+print ("Valid Isoelectric Point", feature_df["isoelectric_point"].between(0, 14).all())
+print ("Valid Instability Index:", np.isfinite(feature_df["instability_index"].to_numpy()).all())
+print ("Valid Aliphatic Index:", feature_df["aliphatic_index"].between(0, 390).all())
+print ("Valid Basic Residue Percentage:", feature_df["basic_residue_percentage"].between(0, 100).all())
+print ("Valid Acidic Residue Percentage:", feature_df["acidic_residue_percentage"].between(0, 100).all())
+print ("Charged Residue Percentage:", feature_df["charged_residue_percentage"].between(0, 100).all())
+print ("Charge Composition Difference:", feature_df["charge_composition_difference"].between(-100, 100).all())
+
+print ("Charged Composition Consistency:", np.allclose(feature_df["charged_residue_percentage"],
+    feature_df["acidic_residue_percentage"] + feature_df["basic_residue_percentage"]))
+print ("Charge Composition Difference:", np.allclose(feature_df["charge_composition_difference"],
+    feature_df["basic_residue_percentage"] - feature_df["acidic_residue_percentage"]))
 
 combined_df = pd.concat(
     [df, feature_df.drop(columns = ["sequence_length"])],
@@ -80,12 +100,12 @@ print ("Number of Observations in Each Partiton:", combined_df["partition"].valu
 print ("All Columns are Unique:", combined_df.columns.is_unique)
 
 combined_df.to_csv(
-    "data/processed/meltome_features.csv",
+    "data/processed/meltome_features_extended.csv",
     index=False
 )
 print("Feature Dataset Successfully Exported")
 
-saved_df = pd.read_csv("data/processed/meltome_features.csv")
+saved_df = pd.read_csv("data/processed/meltome_features_extended.csv")
 
 print("Saved Dataset Dimensions:", saved_df.shape)
 print("Saved Partition Counts:")
