@@ -1,0 +1,7 @@
+,,0
+sequence_length,molecular_weight,0.9994316567950522
+hydrophobicity,aliphatic_index,0.8249368850392416
+isoelectric_point,charge_composition_difference,0.841015617554508
+AA_E,acidic_residue_percentage,0.8631876773243626
+basic_residue_percentage,charged_residue_percentage,0.8086526279677902
+acidic_residue_percentage,charged_residue_percentage,0.8296129530416823
