@@ -1,0 +1,6 @@
+Model,Configuration,Train_R2,Validation_R2,Validation_MAE
+Baseline (mean),mean strategy,0.0,-0.001119,7.051905
+Linear Regression,OLS no penalty,0.287163,0.160728,6.999874
+Ridge (tuned),alpha = 10000,0.273667,0.173219,6.855913
+Random Forest (tuned),max_depth = None,0.931247,0.467951,5.280703
+HistGradientBoosting (tuned),"max_leaf_nodes = 31, max_iter = 200",0.773173,0.476577,5.280683

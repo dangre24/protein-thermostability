@@ -30,6 +30,9 @@ print ("Baseline MSE (°C^2)", baseline_mse)
 print ("Baseline RMSE (°C)", baseline_rmse)
 print ("Baseline R^2 Score", baseline_r2)
 
+baseline_train_predictions = baseline_model.predict(X_train)
+baseline_train_r2 = r2_score(y_train, baseline_train_predictions)
+
 
 # ---------- LINEAR MODEL ---------- #
 linear_model = LinearRegression()
@@ -45,6 +48,9 @@ print ("Linear MAE (°C)", linear_mae)
 print ("Linear MSE (°C^2)", linear_mse)
 print ("Linear RMSE (°C)", linear_rmse)
 print ("Linear R^2 Score", linear_r2)
+
+linear_train_predictions = linear_model.predict(X_train)
+linear_train_r2 = r2_score(y_train, linear_train_predictions)
 
 
 # ---------- Ridge Model ---------- #
@@ -66,6 +72,9 @@ print ("Ridge MSE (°C^2)", ridge_mse)
 print ("Ridge RMSE (°C)", ridge_rmse)
 print ("Ridge R^2 Score ", ridge_r2)
 
+ridge_train_predictions = ridge_model.predict(X_train)
+ridge_train_r2 = r2_score(y_train, ridge_train_predictions)
+
 
 # ---------- Forest Model ---------- #
 forest_model = RandomForestRegressor(
@@ -85,6 +94,9 @@ print ("Forest MAE (°C)", forest_mae)
 print ("Forest MSE (°C^2)", forest_mse)
 print ("Forest RMSE (°C)", forest_rmse)
 print ("Forest R^2 Score ", forest_r2)
+
+forest_train_predictions = forest_model.predict(X_train)
+forest_train_r2 = r2_score(y_train, forest_train_predictions)
 
 
 # ---------- Boosting Model ---------- #
@@ -107,6 +119,8 @@ print ("Boosting MSE (°C^2)", boosting_mse)
 print ("Boosting RMSE (°C)", boosting_rmse)
 print ("Boosting R^2 Score ", boosting_r2)
 
+boosting_train_predictions = boosting_model.predict(X_train)
+boosting_train_r2 = r2_score(y_train, boosting_train_predictions)
 
 # ---------- Comparison Table ---------- #
 model_comparison = pd.DataFrame({
@@ -114,9 +128,10 @@ model_comparison = pd.DataFrame({
               "Random Forest", "Gradient Boosting"],
     "MAE_Celsius": [baseline_mae, linear_mae, ridge_mae, forest_mae, boosting_mae],
     "RMSE_Celsius": [baseline_rmse, linear_rmse, ridge_rmse, forest_rmse, boosting_rmse],
-    "R2": [baseline_r2, linear_r2, ridge_r2, forest_r2, boosting_r2]
+    "Train_R2": [baseline_train_r2, linear_train_r2, ridge_train_r2, forest_train_r2, boosting_train_r2],
+    "Validation_R2": [baseline_r2, linear_r2, ridge_r2, forest_r2, boosting_r2]
 })
 print("Model Comparison (validation partition):")
 print(model_comparison)
-model_comparison.to_csv("results/tables/model_comparison.csv", index=False)
+model_comparison.to_csv("results/tables/model_comparison_with_training.csv", index=False)
 print("Model Comparison Exported Successfully")
